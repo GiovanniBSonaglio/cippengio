@@ -1,0 +1,30 @@
+#pragma once
+
+#include <math.h>
+
+#include "node.h"
+#include "cippengio/primitives.h"
+
+namespace cippengio {
+
+class Node2D : public Node {
+public:
+    Vec2 position{0, 0};
+    float rotation = 0.0f; // in radian
+
+    Vec2 globalPosition() const {
+        // dynamic_cast + if will make sure the parent has globalPosition()
+        const auto* parentNode = dynamic_cast<const Node2D*>(getParent());
+        if (!parentNode) {
+            return position;
+        }
+
+        const Vec2 parentPos = parentNode->globalPosition();
+        return {parentPos.x + position.x, parentPos.y + position.y};
+    }
+
+    inline float getRotationDeg() { return rotation * 180 / M_PI; }
+    inline float setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; }
+}; // class Node2D
+
+} // namespace cippengio

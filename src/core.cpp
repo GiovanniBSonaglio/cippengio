@@ -1,4 +1,4 @@
-#include <cippengio/core.hpp>
+#include <cippengio/core.h>
 
 #include <SDL3/SDL.h>
 

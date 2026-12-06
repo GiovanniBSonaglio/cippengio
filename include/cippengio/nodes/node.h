@@ -1,0 +1,58 @@
+#pragma once
+
+#include <memory>
+#include <vector>
+#include <string>
+#include <regex>
+
+namespace cippengio {
+
+class Node {
+public:
+    Node() = default;
+    virtual ~Node() = default;
+    Node(const Node &) = delete; // Deleting copy constructor
+    Node& operator=(const Node&) = delete; // Deleting copy assignment
+
+    template <class T>
+    T& addChild() {
+        auto child = std::make_unique<T>();
+        child->parent = this;
+        
+        // after move, child will become empty, that's why we need to save a reference
+        T& addedChild = *child;
+        children.push_back(std::move(child)); // Transfer ownership to the parent
+        return addedChild;
+    }
+    
+    std::string node_name;
+    
+    const inline Node* getParent() const { return parent; }
+    const inline Node* getChild(int idx){ return children[idx].get(); }
+    const inline bool isRootNode() { return getParent() == nullptr; }
+    const inline bool hasChildren() { return !children.empty(); }
+    const inline size_t countChildren() { return children.size(); }
+    const inline std::vector<std::unique_ptr<Node>> getChildren() { return children; }
+
+    const inline Node* findChild(const std::regex& regexp) {
+        for(const auto &child : children) {
+            if(std::regex_search(child->node_name, regexp)) return child.get();
+        }
+        return nullptr;
+    }
+
+    const inline std::vector<Node*> findChildren(const std::regex& regexp) {
+        std::vector<Node*> matched;
+        for(const auto &child : children) {
+            if(std::regex_search(child->node_name, regexp))
+                matched.push_back(child.get());
+        }
+        return matched;
+    }
+
+private:
+    Node* parent = nullptr;
+    std::vector<std::unique_ptr<Node>> children;
+}; // class Node
+
+} // namespace cippengio
