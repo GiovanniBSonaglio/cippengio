@@ -3,6 +3,8 @@
 #include <SDL3/SDL_Keycode.h>
 #include <iostream>
 
+#include <cippengio/primitives.h>
+
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 600
 #define WINDOW_NAME "SDL3 Demo"
@@ -12,29 +14,13 @@ struct SDL_ctx {
     SDL_Renderer *renderer = nullptr;
 };
 
-struct SDL_color {
-    int r;
-    int g;
-    int b;
-    int a;
-};
-
-constexpr SDL_color WHITE_COLOR{ 255, 255, 255, 255 };
-constexpr SDL_color BLACK_COLOR{ 0, 0, 0, 255 };
-constexpr SDL_color RED_COLOR{ 220, 40, 40, 255 };
-
-struct Vector2 {
-    float x;
-    float y;
-};
-
 struct SDL_movable_rect {
-    Vector2 pos;
+    Vec2 pos;
     float width;
     float height;
     SDL_color rect_color;
 
-    SDL_movable_rect(Vector2 position, float w, float h, SDL_color color)
+    SDL_movable_rect(Vec2 position, float w, float h, SDL_color color)
         : pos(position), width(w), height(h), rect_color(color) {}
     
     void draw(SDL_ctx &sdl_ctx) const {
