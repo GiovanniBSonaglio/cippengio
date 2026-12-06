@@ -25,8 +25,14 @@ endif()
 
 add_subdirectory(vendored/SDL EXCLUDE_FROM_ALL)
 
+file(GLOB_RECURSE CIPPENGIO_PUBLIC_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/nodes/*.h"
+)
+
 add_library(cippengio STATIC
     src/core.cpp
+    ${CIPPENGIO_PUBLIC_HEADERS}
 )
 add_library(cippengio::cippengio ALIAS cippengio)
 
