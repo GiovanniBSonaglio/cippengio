@@ -27,21 +27,21 @@ public:
     
     std::string node_name;
     
-    const inline Node* getParent() const { return parent; }
-    const inline Node* getChild(int idx){ return children[idx].get(); }
-    const inline bool isRootNode() { return getParent() == nullptr; }
-    const inline bool hasChildren() { return !children.empty(); }
-    const inline size_t countChildren() { return children.size(); }
-    const inline std::vector<std::unique_ptr<Node>> getChildren() { return children; }
+    const Node* getParent() const { return parent; }
+    const bool isRootNode() { return getParent() == nullptr; }
+    const Node* getChild(int idx){ return children[idx].get(); }
+    const std::vector<std::unique_ptr<Node>>& getChildren() const { return children; }
+    const size_t countChildren() { return children.size(); }
+    bool hasChildren() { return !children.empty(); }
 
-    const inline Node* findChild(const std::regex& regexp) {
+    const Node* findChild(const std::regex& regexp) {
         for(const auto &child : children) {
             if(std::regex_search(child->node_name, regexp)) return child.get();
         }
         return nullptr;
     }
 
-    const inline std::vector<Node*> findChildren(const std::regex& regexp) {
+    const std::vector<Node*> findChildren(const std::regex& regexp) {
         std::vector<Node*> matched;
         for(const auto &child : children) {
             if(std::regex_search(child->node_name, regexp))

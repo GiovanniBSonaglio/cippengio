@@ -23,8 +23,8 @@ public:
         return {parentPos.x + position.x, parentPos.y + position.y};
     }
 
-    inline float getRotationDeg() { return rotation * 180 / M_PI; }
-    inline float setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; }
+    float getRotationDeg() { return rotation * 180 / M_PI; }
+    float setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; }
 }; // class Node2D
 
 } // namespace cippengio
