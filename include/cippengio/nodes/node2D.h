@@ -9,6 +9,10 @@ namespace cippengio {
 
 class Node2D : public Node {
 public:
+    Node2D() = default;
+    Node2D(const Node2D&) = delete;
+    Node2D& operator=(const Node2D&) = delete;
+
     Vec2 position{0, 0};
     float rotation = 0.0f; // in radian
 
@@ -24,7 +28,7 @@ public:
     }
 
     float getRotationDeg() { return rotation * 180 / M_PI; }
-    float setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; }
+    void setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; }
 }; // class Node2D
 
 } // namespace cippengio
