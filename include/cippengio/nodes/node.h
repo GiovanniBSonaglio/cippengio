@@ -7,6 +7,9 @@
 
 namespace cippengio {
 
+using NodeId = std::uint64_t;
+constexpr NodeId uninitializedNodeId = 0;
+
 class Node {
 public:
     Node() = default;
@@ -24,8 +27,9 @@ public:
         children.push_back(std::move(child)); // Transfer ownership to the parent
         return addedChild;
     }
-    
+
     std::string node_name;
+    NodeId nodeId = uninitializedNodeId;
     
     const Node* getParent() const { return parent; }
     const bool isRootNode() { return getParent() == nullptr; }
