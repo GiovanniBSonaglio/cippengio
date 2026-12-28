@@ -27,11 +27,18 @@ add_subdirectory(vendored/SDL EXCLUDE_FROM_ALL)
 
 file(GLOB_RECURSE CIPPENGIO_PUBLIC_HEADERS CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/canvas/*.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/nodes/*.h"
 )
 
+file(GLOB_RECURSE CIPPENGIO_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/canvas/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/nodes/*.cpp"
+)
+
 add_library(cippengio STATIC
-    src/core.cpp
+    ${CIPPENGIO_SOURCES}
     ${CIPPENGIO_PUBLIC_HEADERS}
 )
 add_library(cippengio::cippengio ALIAS cippengio)
@@ -49,6 +56,12 @@ add_executable(cippengioDemo
 )
 target_compile_features(cippengioDemo PRIVATE cxx_std_14)
 target_link_libraries(cippengioDemo PRIVATE cippengio SDL3::SDL3-static)
+
+add_executable(cippengioCanvasDemo
+    examples/cippengio_demo_canvas_engine.cpp
+)
+target_compile_features(cippengioCanvasDemo PRIVATE cxx_std_14)
+target_link_libraries(cippengioCanvasDemo PRIVATE cippengio SDL3::SDL3-static)
 
 set(CIPPENGIO_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/cippengio")
 
