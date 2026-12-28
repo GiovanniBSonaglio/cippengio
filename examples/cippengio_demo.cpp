@@ -1,6 +1,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include <SDL3/SDL_Keycode.h>
+#include <SDL3/SDL_keycode.h>
 #include <iostream>
 
 #include <cippengio/primitives.h>
@@ -18,14 +18,14 @@ struct SDL_movable_rect {
     Vec2 pos;
     float width;
     float height;
-    SDL_color rect_color;
+    SDL_FColor rect_color;
 
-    SDL_movable_rect(Vec2 position, float w, float h, SDL_color color)
+    SDL_movable_rect(Vec2 position, float w, float h, SDL_FColor color)
         : pos(position), width(w), height(h), rect_color(color) {}
     
     void draw(SDL_ctx &sdl_ctx) const {
         SDL_FRect rect = { pos.x, pos.y, width, height };
-        SDL_SetRenderDrawColor(sdl_ctx.renderer, rect_color.r, rect_color.g, rect_color.b, rect_color.a);
+        SDL_SetRenderDrawColorFloat(sdl_ctx.renderer, rect_color.r, rect_color.g, rect_color.b, rect_color.a);
         SDL_RenderFillRect(sdl_ctx.renderer, &rect);
     }
 };
@@ -85,10 +85,10 @@ int main(int argc, char *argv[])
             }
         }
 
-        SDL_color window_bg_color = BLACK_COLOR;
+        SDL_FColor window_bg_color = BLACK_COLOR;
         
         // drawing
-        SDL_SetRenderDrawColor(sdl_ctx.renderer, window_bg_color.r, window_bg_color.g, window_bg_color.b, window_bg_color.a);
+        SDL_SetRenderDrawColorFloat(sdl_ctx.renderer, window_bg_color.r, window_bg_color.g, window_bg_color.b, window_bg_color.a);
         SDL_RenderClear(sdl_ctx.renderer);
 
         red_rect.draw(sdl_ctx);
