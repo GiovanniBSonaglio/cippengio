@@ -10,6 +10,8 @@ int main(int argc, char *argv[])
     cippengio::CanvasEngine engine;
 
     std::string error;
+    engine.setViewportSize(800, 600, error);
+    engine.setStretchAspect(cippengio::StretchAspect::Expand, error);
     engine.initDisplay(error);
     if(!engine.isInitialized()) {
         SDL_Log("Failed to initialize display: %s", error.c_str());
@@ -31,6 +33,8 @@ int main(int argc, char *argv[])
     while(running) {
         SDL_Event event { 0 };
         while (SDL_PollEvent(&event)) {
+            engine.handleEvent(event);
+            
             switch (event.type)
             {
             case SDL_EVENT_QUIT:

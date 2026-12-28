@@ -1,3 +1,4 @@
+#include <cmath>
 #include <string>
 #include <memory>
 
@@ -16,22 +17,25 @@ bool CanvasEngine::initDisplay(std::string &error) {
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
 
-    if (!SDL_CreateWindowAndRenderer(display_name.c_str(), display_width, display_height, 0, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer(display_name.c_str(), display_width, display_height, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
         error = std::string("Creating renderer failed: ") + SDL_GetError();
         return false;
     }
     
     sdl_window.reset(window);
     sdl_renderer.reset(renderer);
-    return true;
+    return applyStretch(error);
 }
 
 void CanvasEngine::prepareRenderer() {
     if(!isInitialized())
         return;
 
-    SDL_SetRenderDrawColorFloat(sdl_renderer.get(), display_bg_color.r, display_bg_color.g, display_bg_color.b, display_bg_color.a);
+    // Black bars on display when stretching viewport
+    SDL_SetRenderDrawColorFloat(sdl_renderer.get(), 0.0f, 0.0f, 0.0f, 1.0f);
     SDL_RenderClear(sdl_renderer.get());
+    SDL_SetRenderDrawColorFloat(sdl_renderer.get(), display_bg_color.r, display_bg_color.g, display_bg_color.b, display_bg_color.a);
+    SDL_RenderFillRect(sdl_renderer.get(), nullptr);
 }
 
 void CanvasEngine::swapPresentBuffer() {
@@ -39,6 +43,58 @@ void CanvasEngine::swapPresentBuffer() {
         return;
 
     SDL_RenderPresent(sdl_renderer.get());
+}
+
+bool CanvasEngine::applyStretch(std::string& error) {
+    visible_width = viewport_width;
+    visible_height = viewport_height;
+    if (!isInitialized()) {
+        error = "Display not initialized.";
+        return false;
+    }
+
+    int outputWidth = 0;
+    int outputHeight = 0;
+    if (!SDL_GetRenderOutputSize(sdl_renderer.get(), &outputWidth, &outputHeight)) {
+        error = std::string("Getting the window size failed: ") + SDL_GetError();
+        return false;
+    }
+    if (outputWidth <= 0 || outputHeight <= 0) {
+        return true; // minimized
+    }
+
+    const float outputAspect = static_cast<float>(outputWidth) / outputHeight;
+    const float viewportAspect = static_cast<float>(viewport_width) / viewport_height;
+    const bool outputIsWider = outputAspect > viewportAspect;
+
+    // KeepWidth, KeepHeight and Expand show more of the game instead of adding bars.
+    if (outputIsWider && (stretch_aspect == StretchAspect::KeepHeight || stretch_aspect == StretchAspect::Expand)) {
+        visible_width = static_cast<int>(std::lround(viewport_height * outputAspect));
+    }
+    if (!outputIsWider && (stretch_aspect == StretchAspect::KeepWidth || stretch_aspect == StretchAspect::Expand)) {
+        visible_height = static_cast<int>(std::lround(viewport_width / outputAspect));
+    }
+
+    const SDL_RendererLogicalPresentation mode = (stretch_aspect == StretchAspect::Ignore)
+        ? SDL_LOGICAL_PRESENTATION_STRETCH
+        : SDL_LOGICAL_PRESENTATION_LETTERBOX;
+    if (!SDL_SetRenderLogicalPresentation(sdl_renderer.get(), visible_width, visible_height, mode)) {
+        error = std::string("Setting the viewport failed: ") + SDL_GetError();
+        return false;
+    }
+    return true;
+}
+
+void CanvasEngine::handleEvent(SDL_Event& event) {
+    if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
+        std::string error;
+        if (!applyStretch(error)) {
+            SDL_Log("%s", error.c_str());
+        }
+    }
+    if (isInitialized()) {
+        SDL_ConvertEventToRenderCoordinates(sdl_renderer.get(), &event);
+    }
 }
 
 bool CanvasEngine::renderCanvas() {

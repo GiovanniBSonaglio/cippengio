@@ -54,6 +54,14 @@ private:
     }
 };
 
+enum class StretchAspect {
+    Ignore,     // fill the window, distorting the image
+    Keep,       // keep ratio, add black bars
+    KeepWidth,  // keep the width
+    KeepHeight, // keep the height
+    Expand,     // keep the ratio but show more where it has room
+};
+
 class CanvasEngine {
 public:
 
@@ -117,6 +125,26 @@ void setDisplayBgColor(SDL_FColor color) {
     display_bg_color = color;
 }
 
+bool setViewportSize(int width, int height, std::string& error) {
+    if (width <= 0 || height <= 0) {
+        error = "Viewport size must be positive.";
+        return false;
+    }
+    viewport_width = width;
+    viewport_height = height;
+    return applyStretch(error);
+}
+
+bool setStretchAspect(StretchAspect aspect, std::string& error) {
+    stretch_aspect = aspect;
+    return applyStretch(error);
+}
+
+int getVisibleWidth() const { return visible_width; }
+int getVisibleHeight() const { return visible_height; }
+
+void handleEvent(SDL_Event& event);
+
 void addRootNode(NodeId nodeId, Node* node) {
     if(rootNodes.find(nodeId) != rootNodes.end())
         return;
@@ -138,13 +166,25 @@ using RendererPtr = std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)
 WindowPtr sdl_window{nullptr, SDL_DestroyWindow};
 RendererPtr sdl_renderer{nullptr, SDL_DestroyRenderer};
 
-uint16_t display_width = 800;
-uint16_t display_height = 600;
 std::string display_name = "SDL3 Demo";
 SDL_FColor display_bg_color = BLACK_COLOR;
 
+// Starting window size
+uint16_t display_width = 800;
+uint16_t display_height = 600;
+
+// Game own resolution
+int viewport_width = 800;
+int viewport_height = 600;
+StretchAspect stretch_aspect = StretchAspect::Keep;
+
+// Area the game can "see"
+int visible_width = 800;
+int visible_height = 600;
+
 std::unordered_map<NodeId, Node*> rootNodes;
 
+bool applyStretch(std::string& error);
 void prepareRenderer();
 void swapPresentBuffer();
 
