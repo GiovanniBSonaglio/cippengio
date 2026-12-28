@@ -2,6 +2,7 @@
 #include <memory>
 
 #include "cippengio/primitives.h"
+#include "cippengio/nodes/node2D.h"
 #include "cippengio/canvas/canvasEngine.h"
 
 namespace cippengio {
@@ -48,7 +49,7 @@ bool CanvasEngine::renderCanvas() {
 
     bool allNodesRendered = true;
     for (const auto& [nodeId, node] : rootNodes) {
-        if (!renderNode(node)) {
+        if (!renderNode(node, Transform2D{})) {
             allNodesRendered = false;
         }
     }
@@ -57,13 +58,19 @@ bool CanvasEngine::renderCanvas() {
     return allNodesRendered;
 }
 
-bool CanvasEngine::renderNode(Node* node) {
+bool CanvasEngine::renderNode(Node* node, const Transform2D& viewportFromParent) {
     bool allNodesRendered = true;
+
+    Transform2D viewportFromLocal = viewportFromParent;
+    if (const auto* node2D = dynamic_cast<const Node2D*>(node)) {
+        viewportFromLocal = viewportFromParent * node2D->getTransform();
+    }
+
     // Render the current node (if it's a DrawableNode)
     DrawableNode* drawableNode = dynamic_cast<DrawableNode*>(node);
     if (drawableNode) {
         try {
-            if (!executeDrawList(drawableNode->getDrawList())) {
+            if (!executeDrawList(drawableNode->getDrawList(), viewportFromLocal)) {
                 allNodesRendered = false;
             }
         } catch (const std::exception& e) {
@@ -74,7 +81,7 @@ bool CanvasEngine::renderNode(Node* node) {
 
     // Recursively render child nodes
     for (const auto& child : node->getChildren()) {
-        if (!renderNode(child.get())) {
+        if (!renderNode(child.get(), viewportFromLocal)) {
             allNodesRendered = false;
         }
     }
@@ -82,8 +89,8 @@ bool CanvasEngine::renderNode(Node* node) {
     return allNodesRendered;
 }
 
-bool CanvasEngine::executeDrawList(const DrawList& commands) {
-    const ExecuteCommand execute{sdl_renderer.get()};
+bool CanvasEngine::executeDrawList(const DrawList& commands, const Transform2D& viewportFromLocal) {
+    const ExecuteCommand execute{sdl_renderer.get(), viewportFromLocal};
     for (const DrawCommand& command : commands) {
         if (!std::visit(execute, command)) {
             return false;

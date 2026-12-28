@@ -17,16 +17,11 @@ int main(int argc, char *argv[])
     }
 
     cippengio::Node2D playerNode;
-    cippengio::Node2D& childNode2D = playerNode.addChild<cippengio::Node2D>();
-
-    playerNode.node_name = "Player Node";
-    childNode2D.node_name = "Test Node 2D";
-    childNode2D.position = { 100.0f, 100.0f };
-    childNode2D.rotation = 45.0f;
-
-    cippengio::Shape2D& grandchild_shape2D =
-    childNode2D.addChild<cippengio::Shape2D>(Vec2{300.0f, 200.0f}, 150.0f, 150.0f, RED_COLOR);
-    grandchild_shape2D.node_name = "First Shape";
+    playerNode.node_name = "Player";
+    playerNode.setPosition({400.0f, 300.0f});
+    playerNode.addChild<cippengio::Shape2D>(Vec2{0.0f, 0.0f},   40.0f, 60.0f, RED_COLOR).node_name = "Body";
+    playerNode.addChild<cippengio::Shape2D>(Vec2{0.0f, -45.0f}, 30.0f, 30.0f, WHITE_COLOR).node_name = "Head";
+    playerNode.addChild<cippengio::Shape2D>(Vec2{30.0f, 0.0f},  30.0f, 8.0f,  WHITE_COLOR).node_name = "Gun";
 
     engine.addRootNode(1, &playerNode);
 
@@ -48,7 +43,12 @@ int main(int argc, char *argv[])
                     case SDLK_A: playerNode.position.x -= 10.0f; break;
                     case SDLK_S: playerNode.position.y += 10.0f; break;
                     case SDLK_D: playerNode.position.x += 10.0f; break;
-                    case SDLK_SPACE: grandchild_shape2D.setSize(200.0f, 200.0f);
+                    case SDLK_SPACE: 
+                        playerNode.setRotationDeg(playerNode.getRotationDeg() + 45.0f); 
+                    break;
+                    case SDLK_Q: 
+                        playerNode.setScale({0.5f, 0.5f}); 
+                    break;
                     default: break;
                 }
             

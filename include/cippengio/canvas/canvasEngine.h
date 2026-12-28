@@ -6,20 +6,22 @@
 #include <unordered_map>
 
 #include "cippengio/primitives.h"
+#include "cippengio/canvas/transform2D.h"
 #include "cippengio/canvas/drawableNode.h"
 
 namespace cippengio {
 
 struct ExecuteCommand {
     SDL_Renderer* renderer;
+    Transform2D viewportFromLocal;
 
     bool operator()(const FillRect& command) const {
         return submitQuad(command.bounds, nullptr, {}, command.color);
     }
 
     bool operator()(const DrawLine& command) const {
-        const SDL_FPoint from = command.from;
-        const SDL_FPoint to = command.to;
+        const SDL_FPoint from = viewportFromLocal.applyToPoint(command.from);
+        const SDL_FPoint to = viewportFromLocal.applyToPoint(command.to);
         const SDL_FColor color = command.color;
         return SDL_SetRenderDrawColorFloat(renderer, color.r, color.g, color.b, color.a)
             && SDL_RenderLine(renderer, from.x, from.y, to.x, to.y);
@@ -41,10 +43,10 @@ private:
         const float vBottom = uv.y + uv.h;
 
         const SDL_Vertex vertices[] = {
-            {{rect.x, rect.y}, color, {uv.x, uv.y}},
-            {{right,  rect.y}, color, {uRight, uv.y}},
-            {{right,  bottom}, color, {uRight, vBottom}},
-            {{rect.x, bottom}, color, {uv.x, vBottom}},
+            {viewportFromLocal.applyToPoint({rect.x, rect.y}), color, {uv.x, uv.y}},
+            {viewportFromLocal.applyToPoint({right,  rect.y}), color, {uRight, uv.y}},
+            {viewportFromLocal.applyToPoint({right,  bottom}), color, {uRight, vBottom}},
+            {viewportFromLocal.applyToPoint({rect.x, bottom}), color, {uv.x, vBottom}},
         };
         constexpr int indices[] = {0, 1, 2, 0, 2, 3};
 
@@ -146,8 +148,8 @@ std::unordered_map<NodeId, Node*> rootNodes;
 void prepareRenderer();
 void swapPresentBuffer();
 
-bool renderNode(Node* node);
-bool executeDrawList(const DrawList& commands);
+bool renderNode(Node* node, const Transform2D& viewportFromParent);
+bool executeDrawList(const DrawList& commands, const Transform2D& viewportFromLocal);
 
 }; // class display
 

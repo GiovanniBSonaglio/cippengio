@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <vector>
 #include <string>
@@ -33,10 +34,24 @@ public:
     NodeId nodeId = uninitializedNodeId;
     
     const Node* getParent() const { return parent; }
+
     const bool isRootNode() { return getParent() == nullptr; }
+
     const Node* getChild(int idx){ return children[idx].get(); }
+
+    const std::vector<const Node*> getAncestors() const {
+        std::vector<const Node*> ancestor_list;
+        for(const Node* ancestor = getParent(); ancestor != nullptr; ancestor = ancestor->getParent()) {
+            ancestor_list.push_back(std::move(ancestor));
+        }
+
+        return ancestor_list;
+    }
+
     const std::vector<std::unique_ptr<Node>>& getChildren() const { return children; }
+
     const size_t countChildren() { return children.size(); }
+
     bool hasChildren() { return !children.empty(); }
 
     const Node* findChild(const std::regex& regexp) {

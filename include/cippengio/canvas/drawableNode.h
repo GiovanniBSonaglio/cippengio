@@ -90,6 +90,6 @@ private:
         draw_list->push_back(std::move(command));
     }
 
-}; // class Node2D
+}; // class DrawableNode
 
 } // namespace cippengio
