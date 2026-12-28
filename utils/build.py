@@ -4,6 +4,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+RELEASE_PRESET = "windows-release" if sys.platform == "win32" else "linux-release"
 
 
 def run(command):
@@ -19,8 +20,8 @@ def main():
         "--init",
         "--recursive",
     ])
-    run(["cmake", "--preset", "release"])
-    run(["cmake", "--build", "--preset", "release"])
+    run(["cmake", "--preset", RELEASE_PRESET])
+    run(["cmake", "--build", "--preset", RELEASE_PRESET])
     run(["cmake", "--install", "build/release", "--config", "Release"])
     return 0
 

@@ -9,6 +9,9 @@ static library and installs a CMake package that other C++ projects can consume.
 - A C++14 compiler
 - Git
 - Python and [pre-commit](https://pre-commit.com/) for the commit-message check
+- On Linux, the SDL3
+  [build dependencies](https://wiki.libsdl.org/SDL3/README-linux#build-dependencies)
+  (X11/Wayland development packages such as `libxtst-dev`)
 
 ## Development
 
@@ -48,8 +51,11 @@ The easiest way to build and install the project is the Python build script:
 python utils/build.py
 ```
 
-The script initializes the SDL3 submodule, configures the `release` preset,
-builds it, and installs the project to `install/`.
+On Linux, run it with `python3 utils/build.py`.
+
+The script initializes the SDL3 submodule, configures the release preset for
+the current OS (`windows-release` or `linux-release`), builds it, and installs
+the project to `install/`.
 
 Before configuring or building for the first time, initialize and update the
 SDL3 submodule:
@@ -70,7 +76,7 @@ cmake --build build --config Release
 cmake --install build --config Release
 ```
 
-Bash or Git Bash:
+Git Bash (MinGW):
 
 ```bash
 cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_INSTALL_PREFIX="$PWD/install"
@@ -78,11 +84,26 @@ cmake --build build --config Release
 cmake --install build --config Release
 ```
 
-Alternatively, use the checked-in preset in either shell:
+Linux:
 
 ```bash
-cmake --preset debug
-cmake --build --preset debug
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/install"
+cmake --build build
+cmake --install build
+```
+
+Alternatively, use the checked-in presets. Each OS only lists its own presets
+(see `cmake --list-presets`): `windows-debug` and `windows-release` use MinGW
+Makefiles, while `linux-debug` and `linux-release` use Unix Makefiles.
+
+```bash
+# Windows (MinGW)
+cmake --preset windows-debug
+cmake --build --preset windows-debug
+
+# Linux
+cmake --preset linux-debug
+cmake --build --preset linux-debug
 ```
 
 If CMake previously selected NMake in the `build` directory, create a fresh

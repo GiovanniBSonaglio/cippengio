@@ -7,39 +7,113 @@
     },
     "configurePresets": [
         {
-            "name": "debug",
-            "displayName": "Debug (MinGW)",
+            "name": "windows-base",
+            "hidden": true,
             "generator": "MinGW Makefiles",
-            "binaryDir": "${sourceDir}/build/debug",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_C_COMPILER": "gcc",
                 "CMAKE_CXX_COMPILER": "g++"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
             }
         },
         {
-            "name": "release",
-            "displayName": "Release (MinGW)",
-            "generator": "MinGW Makefiles",
+            "name": "linux-base",
+            "hidden": true,
+            "generator": "Unix Makefiles",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            }
+        },
+        {
+            "name": "debug-base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release-base",
+            "hidden": true,
             "binaryDir": "${sourceDir}/build/release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
-                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install",
-                "CMAKE_C_COMPILER": "gcc",
-                "CMAKE_CXX_COMPILER": "g++"
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
             }
+        },
+        {
+            "name": "windows-debug",
+            "displayName": "Debug (MinGW)",
+            "inherits": ["windows-base", "debug-base"]
+        },
+        {
+            "name": "windows-release",
+            "displayName": "Release (MinGW)",
+            "inherits": ["windows-base", "release-base"]
+        },
+        {
+            "name": "linux-debug",
+            "displayName": "Debug (Linux)",
+            "inherits": ["linux-base", "debug-base"]
+        },
+        {
+            "name": "linux-release",
+            "displayName": "Release (Linux)",
+            "inherits": ["linux-base", "release-base"]
         }
     ],
     "buildPresets": [
         {
-            "name": "debug",
-            "displayName": "Build Debug",
-            "configurePreset": "debug"
+            "name": "windows-base",
+            "hidden": true,
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            }
         },
         {
-            "name": "release",
-            "displayName": "Build Release",
-            "configurePreset": "release"
+            "name": "linux-base",
+            "hidden": true,
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            }
+        },
+        {
+            "name": "windows-debug",
+            "displayName": "Build Debug (MinGW)",
+            "inherits": "windows-base",
+            "configurePreset": "windows-debug"
+        },
+        {
+            "name": "windows-release",
+            "displayName": "Build Release (MinGW)",
+            "inherits": "windows-base",
+            "configurePreset": "windows-release"
+        },
+        {
+            "name": "linux-debug",
+            "displayName": "Build Debug (Linux)",
+            "inherits": "linux-base",
+            "configurePreset": "linux-debug"
+        },
+        {
+            "name": "linux-release",
+            "displayName": "Build Release (Linux)",
+            "inherits": "linux-base",
+            "configurePreset": "linux-release"
         }
     ]
 }
