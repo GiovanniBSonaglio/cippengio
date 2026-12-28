@@ -4,6 +4,7 @@
 #include <vector>
 #include <string>
 #include <regex>
+#include <utility>
 
 namespace cippengio {
 
@@ -17,9 +18,9 @@ public:
     Node(const Node &) = delete; // Deleting copy constructor
     Node& operator=(const Node&) = delete; // Deleting copy assignment
 
-    template <class T>
-    T& addChild() {
-        auto child = std::make_unique<T>();
+    template <class T, class... Args>
+    T& addChild(Args&&... args) {
+        auto child = std::make_unique<T>(std::forward<Args>(args)...);
         child->parent = this;
         
         // after move, child will become empty, that's why we need to save a reference
