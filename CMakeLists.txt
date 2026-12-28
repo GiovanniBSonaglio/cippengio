@@ -57,6 +57,12 @@ add_executable(cippengioDemo
 target_compile_features(cippengioDemo PRIVATE cxx_std_17)
 target_link_libraries(cippengioDemo PRIVATE cippengio SDL3::SDL3-static)
 
+add_executable(cippengioCanvasDemo
+    examples/cippengio_demo_canvas_engine.cpp
+)
+target_compile_features(cippengioCanvasDemo PRIVATE cxx_std_17)
+target_link_libraries(cippengioCanvasDemo PRIVATE cippengio SDL3::SDL3-static)
+
 set(CIPPENGIO_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/cippengio")
 
 configure_package_config_file(

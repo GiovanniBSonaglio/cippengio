@@ -1,0 +1,154 @@
+#pragma once
+
+#include <cstdint>
+#include <string>
+#include <memory>
+#include <unordered_map>
+
+#include "cippengio/primitives.h"
+#include "cippengio/canvas/drawableNode.h"
+
+namespace cippengio {
+
+struct ExecuteCommand {
+    SDL_Renderer* renderer;
+
+    bool operator()(const FillRect& command) const {
+        return submitQuad(command.bounds, nullptr, {}, command.color);
+    }
+
+    bool operator()(const DrawLine& command) const {
+        const SDL_FPoint from = command.from;
+        const SDL_FPoint to = command.to;
+        const SDL_FColor color = command.color;
+        return SDL_SetRenderDrawColorFloat(renderer, color.r, color.g, color.b, color.a)
+            && SDL_RenderLine(renderer, from.x, from.y, to.x, to.y);
+    }
+
+    bool operator()(const DrawSprite& command) const {
+        if (command.texture == nullptr) {
+            return SDL_SetError("A sprite requires a texture");
+        }
+        return submitQuad(command.destination, command.texture, command.uv, command.tint);
+    }
+
+private:
+    bool submitQuad(SDL_FRect rect, SDL_Texture* texture,
+                    SDL_FRect uv, SDL_FColor color) const {
+        const float right = rect.x + rect.w;
+        const float bottom = rect.y + rect.h;
+        const float uRight = uv.x + uv.w;
+        const float vBottom = uv.y + uv.h;
+
+        const SDL_Vertex vertices[] = {
+            {{rect.x, rect.y}, color, {uv.x, uv.y}},
+            {{right,  rect.y}, color, {uRight, uv.y}},
+            {{right,  bottom}, color, {uRight, vBottom}},
+            {{rect.x, bottom}, color, {uv.x, vBottom}},
+        };
+        constexpr int indices[] = {0, 1, 2, 0, 2, 3};
+
+        return SDL_RenderGeometry(renderer, texture, vertices, 4, indices, 6);
+    }
+};
+
+class CanvasEngine {
+public:
+
+CanvasEngine() = default;
+CanvasEngine(const CanvasEngine &) = delete; // Deleting copy constructor
+CanvasEngine& operator=(const CanvasEngine&) = delete; // Deleting copy assignment
+
+bool initDisplay(std::string &error);
+
+bool isInitialized() const {
+    return sdl_window != nullptr && sdl_renderer != nullptr;
+}
+
+uint16_t getDisplayWidth() const {
+    return display_width;
+}
+
+bool setDisplayWidth(uint16_t width, std::string& error) {
+    error.clear();
+    if (isInitialized() && !SDL_SetWindowSize(sdl_window.get(), width, display_height)) {
+        error = std::string("Setting window width failed: ") + SDL_GetError();
+        return false;
+    }
+    display_width = width;
+    return true;
+}
+
+uint16_t getDisplayHeight() const {
+    return display_height;
+}
+
+bool setDisplayHeight(uint16_t height, std::string& error) {
+    error.clear();
+    if (isInitialized() && !SDL_SetWindowSize(sdl_window.get(), display_width, height)) {
+        error = std::string("Setting window height failed: ") + SDL_GetError();
+        return false;
+    }
+    display_height = height;
+    return true;
+}
+
+const std::string& getDisplayName() const {
+    return display_name;
+}
+
+bool setDisplayName(const std::string& name, std::string& error) {
+    error.clear();
+    if (isInitialized() && !SDL_SetWindowTitle(sdl_window.get(), name.c_str())) {
+        error = std::string("Setting window title failed: ") + SDL_GetError();
+        return false;
+    }
+    display_name = name;
+    return true;
+}
+
+SDL_FColor getDisplayBgColor() const {
+    return display_bg_color;
+}
+
+void setDisplayBgColor(SDL_FColor color) {
+    display_bg_color = color;
+}
+
+void addRootNode(NodeId nodeId, Node* node) {
+    if(rootNodes.find(nodeId) != rootNodes.end())
+        return;
+
+    node->nodeId = nodeId;
+    rootNodes.emplace(nodeId, node);
+}
+
+void removeRootNode(NodeId nodeId) {
+    rootNodes.erase(nodeId);
+}
+
+bool renderCanvas();
+
+private:
+using WindowPtr = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>;
+using RendererPtr = std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)>;
+
+WindowPtr sdl_window{nullptr, SDL_DestroyWindow};
+RendererPtr sdl_renderer{nullptr, SDL_DestroyRenderer};
+
+uint16_t display_width = 800;
+uint16_t display_height = 600;
+std::string display_name = "SDL3 Demo";
+SDL_FColor display_bg_color = BLACK_COLOR;
+
+std::unordered_map<NodeId, Node*> rootNodes;
+
+void prepareRenderer();
+void swapPresentBuffer();
+
+bool renderNode(Node* node);
+bool executeDrawList(const DrawList& commands);
+
+}; // class display
+
+} // namespace cippengio
