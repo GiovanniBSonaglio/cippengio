@@ -3,11 +3,12 @@
 #include <math.h>
 
 #include "node.h"
+#include "cippengio/canvas/drawableNode.h"
 #include "cippengio/primitives.h"
 
 namespace cippengio {
 
-class Node2D : public Node {
+class Node2D : public DrawableNode {
 public:
     Node2D() = default;
     Node2D(const Node2D&) = delete;
