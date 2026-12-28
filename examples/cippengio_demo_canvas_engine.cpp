@@ -48,6 +48,7 @@ int main(int argc, char *argv[])
                     case SDLK_A: playerNode.position.x -= 10.0f; break;
                     case SDLK_S: playerNode.position.y += 10.0f; break;
                     case SDLK_D: playerNode.position.x += 10.0f; break;
+                    case SDLK_SPACE: grandchild_shape2D.setSize(200.0f, 200.0f);
                     default: break;
                 }
             

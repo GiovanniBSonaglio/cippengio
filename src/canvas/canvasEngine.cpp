@@ -63,7 +63,7 @@ bool CanvasEngine::renderNode(Node* node) {
     DrawableNode* drawableNode = dynamic_cast<DrawableNode*>(node);
     if (drawableNode) {
         try {
-            if (!executeDrawList(drawableNode->recordDrawList())) {
+            if (!executeDrawList(drawableNode->getDrawList())) {
                 allNodesRendered = false;
             }
         } catch (const std::exception& e) {

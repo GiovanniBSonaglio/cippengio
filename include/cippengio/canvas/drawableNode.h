@@ -36,17 +36,16 @@ public:
     DrawableNode(const DrawableNode&) = delete;
     DrawableNode& operator=(const DrawableNode&) = delete;
 
-    DrawList recordDrawList() {
-        draw_list.emplace();
-        try {
-            _draw();
-        } catch (...) {
-            draw_list.reset();
-            throw;
+    void queueRedraw() {
+        redraw_pending = true;
+    }
+
+    const DrawList& getDrawList() {
+        if (redraw_pending) {
+            cached_draw_list = recordDrawList();
+            redraw_pending = false;
         }
-        DrawList commands = std::move(*draw_list);
-        draw_list.reset();
-        return commands;
+        return cached_draw_list;
     }
 
 protected:
@@ -67,7 +66,22 @@ protected:
     }
 
 private:
+    bool redraw_pending = true;
     std::optional<DrawList> draw_list;
+    DrawList cached_draw_list;
+
+    DrawList recordDrawList() {
+        draw_list.emplace();
+        try {
+            _draw();
+        } catch (...) {
+            draw_list.reset();
+            throw;
+        }
+        DrawList commands = std::move(*draw_list);
+        draw_list.reset();
+        return commands;
+    }
 
     void recordDrawCmd(DrawCommand command) {
         if (!draw_list) {

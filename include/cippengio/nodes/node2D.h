@@ -29,7 +29,8 @@ public:
     }
 
     float getRotationDeg() { return rotation * 180 / M_PI; }
-    void setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; }
+    void setPosition(Vec2 position) { position = position; queueRedraw(); }
+    void setRotationDeg(float degRotation ) { rotation = degRotation * M_PI / 180; queueRedraw(); }
 }; // class Node2D
 
 } // namespace cippengio
