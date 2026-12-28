@@ -62,6 +62,11 @@ enum class StretchAspect {
     Expand,     // keep the ratio but show more where it has room
 };
 
+enum class StretchScaleMode {
+    Fractional, // fills as much of the window as possible
+    Integer,    // whole multiples only: every game pixel stays the same size
+};
+
 class CanvasEngine {
 public:
 
@@ -69,7 +74,7 @@ CanvasEngine() = default;
 CanvasEngine(const CanvasEngine &) = delete; // Deleting copy constructor
 CanvasEngine& operator=(const CanvasEngine&) = delete; // Deleting copy assignment
 
-bool initDisplay(std::string &error);
+bool initDisplay(std::string &error, SDL_ScaleMode defaultTextureScaleMode);
 
 bool isInitialized() const {
     return sdl_window != nullptr && sdl_renderer != nullptr;
@@ -140,6 +145,11 @@ bool setStretchAspect(StretchAspect aspect, std::string& error) {
     return applyStretch(error);
 }
 
+bool setStretchScaleMode(StretchScaleMode mode, std::string& error) {
+    stretch_scale_mode = mode;
+    return applyStretch(error);
+}
+
 int getVisibleWidth() const { return visible_width; }
 int getVisibleHeight() const { return visible_height; }
 
@@ -176,11 +186,13 @@ uint16_t display_height = 600;
 // Game own resolution
 int viewport_width = 800;
 int viewport_height = 600;
-StretchAspect stretch_aspect = StretchAspect::Keep;
 
 // Area the game can "see"
 int visible_width = 800;
 int visible_height = 600;
+
+StretchAspect stretch_aspect = StretchAspect::Keep;
+StretchScaleMode stretch_scale_mode = StretchScaleMode::Fractional;
 
 std::unordered_map<NodeId, Node*> rootNodes;
 

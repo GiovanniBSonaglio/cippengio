@@ -1,6 +1,7 @@
 #include <cmath>
 #include <string>
 #include <memory>
+#include <algorithm>
 
 #include "cippengio/primitives.h"
 #include "cippengio/nodes/node2D.h"
@@ -8,7 +9,7 @@
 
 namespace cippengio {
 
-bool CanvasEngine::initDisplay(std::string &error) {
+bool CanvasEngine::initDisplay(std::string &error, SDL_ScaleMode defaultTextureScaleMode) {
     if (sdl_window || sdl_renderer) {
         error = "Display already initialized.";
         return false;
@@ -24,6 +25,12 @@ bool CanvasEngine::initDisplay(std::string &error) {
     
     sdl_window.reset(window);
     sdl_renderer.reset(renderer);
+    
+    if (!SDL_SetDefaultTextureScaleMode(renderer, defaultTextureScaleMode)) {
+        error = std::string("Setting the texture scale mode failed: ") + SDL_GetError();
+        return false;
+    }
+
     return applyStretch(error);
 }
 
@@ -63,21 +70,37 @@ bool CanvasEngine::applyStretch(std::string& error) {
         return true; // minimized
     }
 
-    const float outputAspect = static_cast<float>(outputWidth) / outputHeight;
-    const float viewportAspect = static_cast<float>(viewport_width) / viewport_height;
-    const bool outputIsWider = outputAspect > viewportAspect;
+    // KeepWidth, KeepHeight and Expand show more of the game instead of adding bars
+    const bool growWidth = stretch_aspect == StretchAspect::KeepHeight || stretch_aspect == StretchAspect::Expand;
+    const bool growHeight = stretch_aspect == StretchAspect::KeepWidth || stretch_aspect == StretchAspect::Expand;
+    SDL_RendererLogicalPresentation mode;
 
-    // KeepWidth, KeepHeight and Expand show more of the game instead of adding bars.
-    if (outputIsWider && (stretch_aspect == StretchAspect::KeepHeight || stretch_aspect == StretchAspect::Expand)) {
-        visible_width = static_cast<int>(std::lround(viewport_height * outputAspect));
-    }
-    if (!outputIsWider && (stretch_aspect == StretchAspect::KeepWidth || stretch_aspect == StretchAspect::Expand)) {
-        visible_height = static_cast<int>(std::lround(viewport_width / outputAspect));
+    if (stretch_scale_mode == StretchScaleMode::Integer) {
+        // Largest whole scale at which the viewport still fits (at least 1)
+        const int scale = std::max(1, std::min(outputWidth / viewport_width, outputHeight / viewport_height));
+
+        // Fill the leftover space with more game at that same scale
+        if (growWidth) {
+            visible_width = std::max(viewport_width, outputWidth / scale);
+        }
+        if (growHeight) {
+            visible_height = std::max(viewport_height, outputHeight / scale);
+        }
+        mode = SDL_LOGICAL_PRESENTATION_INTEGER_SCALE;
+    } else {
+        const float outputAspect = static_cast<float>(outputWidth) / outputHeight;
+        const float viewportAspect = static_cast<float>(viewport_width) / viewport_height;
+        const bool outputIsWider = outputAspect > viewportAspect;
+        if (growWidth && outputIsWider) {
+            visible_width = static_cast<int>(std::lround(viewport_height * outputAspect));
+        }
+        if (growHeight && !outputIsWider) {
+            visible_height = static_cast<int>(std::lround(viewport_width / outputAspect));
+        }
+        mode = (stretch_aspect == StretchAspect::Ignore) ? SDL_LOGICAL_PRESENTATION_STRETCH
+                                                         : SDL_LOGICAL_PRESENTATION_LETTERBOX;
     }
 
-    const SDL_RendererLogicalPresentation mode = (stretch_aspect == StretchAspect::Ignore)
-        ? SDL_LOGICAL_PRESENTATION_STRETCH
-        : SDL_LOGICAL_PRESENTATION_LETTERBOX;
     if (!SDL_SetRenderLogicalPresentation(sdl_renderer.get(), visible_width, visible_height, mode)) {
         error = std::string("Setting the viewport failed: ") + SDL_GetError();
         return false;
