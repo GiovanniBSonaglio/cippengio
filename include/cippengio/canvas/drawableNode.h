@@ -9,25 +9,31 @@
 
 namespace cippengio {
 
-struct FillRect {
+struct RenderRect {
     SDL_FRect bounds;
     SDL_FColor color;
 };
 
-struct DrawLine {
+struct RenderCircle {
+    SDL_FPoint center;
+    float radius;
+    SDL_FColor color;
+};
+
+struct RenderLine {
     SDL_FPoint from;
     SDL_FPoint to;
     SDL_FColor color;
 };
 
-struct DrawSprite {
+struct RenderSprite {
     SDL_Texture* texture;
     SDL_FRect destination;
     SDL_FRect uv{0.0f, 0.0f, 1.0f, 1.0f};
     SDL_FColor tint{1.0f, 1.0f, 1.0f, 1.0f};
 };
 
-using DrawCommand = std::variant<FillRect, DrawLine, DrawSprite>;
+using DrawCommand = std::variant<RenderRect, RenderCircle, RenderLine, RenderSprite>;
 using DrawList = std::vector<DrawCommand>;
 
 class DrawableNode : public Node {
@@ -52,17 +58,21 @@ protected:
     virtual void _draw() {}
 
     void drawRect(SDL_FRect bounds, SDL_FColor color) {
-        recordDrawCmd(FillRect{bounds, color});
+        recordDrawCmd(RenderRect{bounds, color});
     }
 
     void drawLine(SDL_FPoint from, SDL_FPoint to, SDL_FColor color) {
-        recordDrawCmd(DrawLine{from, to, color});
+        recordDrawCmd(RenderLine{from, to, color});
+    }
+
+    void drawCircle(SDL_FPoint centre, float radius, SDL_FColor color) {
+        recordDrawCmd(RenderCircle{centre, radius, color});
     }
 
     void drawSprite(SDL_Texture* texture, SDL_FRect destination,
                      SDL_FRect uv = {0.0f, 0.0f, 1.0f, 1.0f},
                      SDL_FColor tint = {1.0f, 1.0f, 1.0f, 1.0f}) {
-        recordDrawCmd(DrawSprite{texture, destination, uv, tint});
+        recordDrawCmd(RenderSprite{texture, destination, uv, tint});
     }
 
 private:

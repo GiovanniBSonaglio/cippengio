@@ -12,6 +12,7 @@ namespace cippengio {
 class Node2D : public DrawableNode {
 public:
     Node2D() = default;
+    explicit Node2D(Vec2 pos) : position(pos) {}
     Node2D(const Node2D&) = delete;
     Node2D& operator=(const Node2D&) = delete;
 

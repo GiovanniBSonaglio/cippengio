@@ -3,7 +3,8 @@
 
 #include <cippengio/canvas/canvasEngine.h>
 #include <cippengio/nodes/node2D.h>
-#include <cippengio/nodes/shape2D.h>
+#include <cippengio/nodes/primitive2D.h>
+#include <cippengio/nodes/rectanglePrimitive2D.h>
 
 int main(int argc, char *argv[])
 {
@@ -23,9 +24,9 @@ int main(int argc, char *argv[])
     cippengio::Node2D playerNode;
     playerNode.node_name = "Player";
     playerNode.setPosition({400.0f, 300.0f});
-    playerNode.addChild<cippengio::Shape2D>(Vec2{0.0f, 0.0f}, 40.0f, 60.0f, RED_COLOR).node_name = "Body";
-    playerNode.addChild<cippengio::Shape2D>(Vec2{0.0f, -45.0f}, 30.0f, 30.0f, WHITE_COLOR).node_name = "Head";
-    playerNode.addChild<cippengio::Shape2D>(Vec2{30.0f, 0.0f}, 30.0f, 8.0f, WHITE_COLOR).node_name = "Gun";
+    playerNode.addChild<cippengio::RectanglePrimitive2D>(Vec2{0.0f, 0.0f},   40.0f, 60.0f, RED_COLOR).node_name = "Body";
+    playerNode.addChild<cippengio::RectanglePrimitive2D>(Vec2{0.0f, -45.0f}, 30.0f, 30.0f, WHITE_COLOR).node_name = "Head";
+    playerNode.addChild<cippengio::RectanglePrimitive2D>(Vec2{30.0f, 0.0f},  30.0f, 8.0f,  WHITE_COLOR).node_name = "Gun";
 
     engine.addRootNode(1, &playerNode);
 

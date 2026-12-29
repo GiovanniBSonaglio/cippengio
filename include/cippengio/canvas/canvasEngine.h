@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <memory>
+#include <cmath>
 #include <unordered_map>
 
 #include "cippengio/primitives.h"
@@ -15,11 +16,11 @@ struct ExecuteCommand {
     SDL_Renderer* renderer;
     Transform2D viewportFromLocal;
 
-    bool operator()(const FillRect& command) const {
+    bool operator()(const RenderRect& command) const {
         return submitQuad(command.bounds, nullptr, {}, command.color);
     }
 
-    bool operator()(const DrawLine& command) const {
+    bool operator()(const RenderLine& command) const {
         const SDL_FPoint from = viewportFromLocal.applyToPoint(command.from);
         const SDL_FPoint to = viewportFromLocal.applyToPoint(command.to);
         const SDL_FColor color = command.color;
@@ -27,11 +28,32 @@ struct ExecuteCommand {
             && SDL_RenderLine(renderer, from.x, from.y, to.x, to.y);
     }
 
-    bool operator()(const DrawSprite& command) const {
+    bool operator()(const RenderSprite& command) const {
         if (command.texture == nullptr) {
             return SDL_SetError("A sprite requires a texture");
         }
         return submitQuad(command.destination, command.texture, command.uv, command.tint);
+    }    
+
+    bool operator()(const RenderCircle& command) const {
+        constexpr int kSegments = 64;
+        SDL_Vertex vertices[kSegments + 1];
+        int indices[kSegments * 3];
+
+        // Vertex 0 is the center; vertices 1..kSegments go around the edge
+        vertices[0] = {viewportFromLocal.applyToPoint(command.center), command.color, {0.0f, 0.0f}};
+        for (int i = 0; i < kSegments; ++i) {
+            const float angle = 2.0f * SDL_PI_F * i / kSegments;
+            const SDL_FPoint edge = {command.center.x + command.radius * std::cos(angle),
+                                     command.center.y + command.radius * std::sin(angle)};
+            vertices[i + 1] = {viewportFromLocal.applyToPoint(edge), command.color, {0.0f, 0.0f}};
+
+            // One triangle: the center, this edge point and the next one (wrapping to the first)
+            indices[i * 3 + 0] = 0;
+            indices[i * 3 + 1] = i + 1;
+            indices[i * 3 + 2] = (i + 1) % kSegments + 1;
+        }
+        return SDL_RenderGeometry(renderer, nullptr, vertices, kSegments + 1, indices, kSegments * 3);
     }
 
 private:
@@ -51,6 +73,37 @@ private:
         constexpr int indices[] = {0, 1, 2, 0, 2, 3};
 
         return SDL_RenderGeometry(renderer, texture, vertices, 4, indices, 6);
+    }
+
+    bool submitCircle(SDL_FPoint centre, float radius, SDL_FColor color) const {
+        if (radius <= 0.0f) return false;
+
+        const int max_segments = 256;
+        int segments = (int)(radius * 1.5f);
+        if (segments < 16) segments = 16;
+        if (segments > max_segments) segments = max_segments;
+
+        SDL_Vertex vertices[257]; // 1 center + max_segments perimeter vertices
+        int indices[256 * 3];
+
+        vertices[0] = (SDL_Vertex){ { centre.x, centre.y }, color, { 0.0f, 0.0f } };
+
+        const float step = (2.0f * SDL_PI_F) / (float)segments;
+        for (int i = 0; i < segments; ++i) {
+            float theta = i * step;
+            vertices[i + 1] = (SDL_Vertex){
+                { centre.x + radius * SDL_cosf(theta), centre.y + radius * SDL_sinf(theta) },
+                color,
+                { 0.0f, 0.0f }
+            };
+
+            int idx = i * 3;
+            indices[idx]     = 0;
+            indices[idx + 1] = i + 1;
+            indices[idx + 2] = (i + 1) % segments + 1;
+        }
+
+        return SDL_RenderGeometry(renderer, nullptr, vertices, segments + 1, indices, segments * 3);
     }
 };
 
