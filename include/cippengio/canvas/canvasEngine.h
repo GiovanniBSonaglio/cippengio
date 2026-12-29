@@ -70,7 +70,10 @@ private:
             {viewportFromLocal.applyToPoint({right,  bottom}), color, {uRight, vBottom}},
             {viewportFromLocal.applyToPoint({rect.x, bottom}), color, {uv.x, vBottom}},
         };
-        constexpr int indices[] = {0, 1, 2, 0, 2, 3};
+        constexpr int indices[6] = {
+            0, 1, 2, // First triangle (Top-Left -> Top-Right -> Bottom-Right)
+            2, 3, 0  // Second triangle (Bottom-Right -> Bottom-Left -> Top-Left)
+        };
 
         return SDL_RenderGeometry(renderer, texture, vertices, 4, indices, 6);
     }

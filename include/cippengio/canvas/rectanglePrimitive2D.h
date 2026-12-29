@@ -21,6 +21,6 @@ private:
         SDL_FRect frect = {-width / 2, -height / 2, width, height};
         drawRect(frect, getColor());
     }
-}; // class Node2D
+}; // class RectanglePrimitive2D
 
 } // namespace cippengio

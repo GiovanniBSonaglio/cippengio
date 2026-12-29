@@ -19,6 +19,6 @@ private:
         SDL_FPoint center = {position.x - radius/2, position.y - radius/2};
         drawCircle(center, radius, getColor());
     }
-}; // class Node2D
+}; // class CirclePrimitive2D
 
 } // namespace cippengio
