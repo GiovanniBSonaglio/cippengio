@@ -3,8 +3,8 @@
 
 #include <cippengio/canvas/canvasEngine.h>
 #include <cippengio/nodes/node2D.h>
-#include <cippengio/nodes/primitive2D.h>
-#include <cippengio/nodes/rectanglePrimitive2D.h>
+#include <cippengio/canvas/primitive2D.h>
+#include <cippengio/canvas/rectanglePrimitive2D.h>
 
 int main(int argc, char *argv[])
 {

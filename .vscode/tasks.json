@@ -50,6 +50,66 @@
                 "isDefault": true
             },
             "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Build cippengio Draw Engine Demo (Debug)",
+            "type": "process",
+            "command": "cmake",
+            "windows": {
+                "args": [
+                    "--build",
+                    "--preset",
+                    "windows-debug",
+                    "--target",
+                    "cippengioCanvasDemo"
+                ]
+            },
+            "linux": {
+                "args": [
+                    "--build",
+                    "--preset",
+                    "linux-debug",
+                    "--target",
+                    "cippengioCanvasDemo"
+                ]
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Configure cippengio (Debug)",
+            "dependsOrder": "sequence",
+            "group": "build",
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Build cippengio Sprite Demo (Debug)",
+            "type": "process",
+            "command": "cmake",
+            "windows": {
+                "args": [
+                    "--build",
+                    "--preset",
+                    "windows-debug",
+                    "--target",
+                    "cippengioSpriteDemo"
+                ]
+            },
+            "linux": {
+                "args": [
+                    "--build",
+                    "--preset",
+                    "linux-debug",
+                    "--target",
+                    "cippengioSpriteDemo"
+                ]
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "Configure cippengio (Debug)",
+            "dependsOrder": "sequence",
+            "group": "build",
+            "problemMatcher": "$gcc"
         }
     ]
 }

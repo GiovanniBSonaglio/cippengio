@@ -63,6 +63,22 @@ add_executable(cippengioCanvasDemo
 target_compile_features(cippengioCanvasDemo PRIVATE cxx_std_17)
 target_link_libraries(cippengioCanvasDemo PRIVATE cippengio SDL3::SDL3-static)
 
+add_executable(cippengioSpriteDemo
+    examples/cippengio_demo_sprite.cpp
+)
+target_compile_features(cippengioSpriteDemo PRIVATE cxx_std_17)
+target_link_libraries(cippengioSpriteDemo PRIVATE cippengio SDL3::SDL3-static)
+
+# Demo assets live in examples/assets. They are copied next to the demo executables,
+# where CanvasEngine looks for "assets/" by default, on every build so new or changed files are picked up.
+add_custom_target(cippengioDemoAssets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/examples/assets"
+        "${CMAKE_CURRENT_BINARY_DIR}/assets"
+    COMMENT "Copying demo assets"
+)
+add_dependencies(cippengioSpriteDemo cippengioDemoAssets)
+
 set(CIPPENGIO_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/cippengio")
 
 configure_package_config_file(
