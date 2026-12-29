@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "cippengio/nodes/node.h"
+#include "cippengio/canvas/texture2D.h"
 #include "cippengio/primitives.h"
 
 namespace cippengio {
@@ -27,7 +28,7 @@ struct RenderLine {
 };
 
 struct RenderSprite {
-    SDL_Texture* texture;
+    Texture2D* texture;
     SDL_FRect destination;
     SDL_FRect uv{0.0f, 0.0f, 1.0f, 1.0f};
     SDL_FColor tint{1.0f, 1.0f, 1.0f, 1.0f};
@@ -69,7 +70,7 @@ protected:
         recordDrawCmd(RenderCircle{centre, radius, color});
     }
 
-    void drawSprite(SDL_Texture* texture, SDL_FRect destination,
+    void drawSprite(Texture2D* texture, SDL_FRect destination,
                      SDL_FRect uv = {0.0f, 0.0f, 1.0f, 1.0f},
                      SDL_FColor tint = {1.0f, 1.0f, 1.0f, 1.0f}) {
         recordDrawCmd(RenderSprite{texture, destination, uv, tint});

@@ -8,6 +8,7 @@
 
 #include "cippengio/primitives.h"
 #include "cippengio/canvas/transform2D.h"
+#include "cippengio/canvas/texture2D.h"
 #include "cippengio/canvas/drawableNode.h"
 
 namespace cippengio {
@@ -32,7 +33,7 @@ struct ExecuteCommand {
         if (command.texture == nullptr) {
             return SDL_SetError("A sprite requires a texture");
         }
-        return submitQuad(command.destination, command.texture, command.uv, command.tint);
+        return submitQuad(command.destination, command.texture->get(), command.uv, command.tint);
     }    
 
     bool operator()(const RenderCircle& command) const {
@@ -126,7 +127,11 @@ enum class StretchScaleMode {
 class CanvasEngine {
 public:
 
-CanvasEngine() = default;
+CanvasEngine(const char* assets_path = nullptr) {
+    const char* base = assets_path ? assets_path : SDL_GetBasePath();
+    assets_root_path = std::string(base ? base : "") + "assets/";
+}
+
 CanvasEngine(const CanvasEngine &) = delete; // Deleting copy constructor
 CanvasEngine& operator=(const CanvasEngine&) = delete; // Deleting copy assignment
 
@@ -212,16 +217,18 @@ int getVisibleHeight() const { return visible_height; }
 void handleEvent(SDL_Event& event);
 
 void addRootNode(NodeId nodeId, Node* node) {
-    if(rootNodes.find(nodeId) != rootNodes.end())
+    if(root_nodes_hash_map.find(nodeId) != root_nodes_hash_map.end())
         return;
 
     node->nodeId = nodeId;
-    rootNodes.emplace(nodeId, node);
+    root_nodes_hash_map.emplace(nodeId, node);
 }
 
 void removeRootNode(NodeId nodeId) {
-    rootNodes.erase(nodeId);
+    root_nodes_hash_map.erase(nodeId);
 }
+
+Texture2D* loadTexture(const std::string& path, std::optional<SDL_Color> colorKey, std::string& error);
 
 bool renderCanvas();
 
@@ -250,7 +257,11 @@ int visible_height = 600;
 StretchAspect stretch_aspect = StretchAspect::Keep;
 StretchScaleMode stretch_scale_mode = StretchScaleMode::Fractional;
 
-std::unordered_map<NodeId, Node*> rootNodes;
+std::unordered_map<NodeId, Node*> root_nodes_hash_map;
+
+std::string assets_root_path;
+// Textures will live inside the engine to be reused, if needed. This way, we only load once
+std::unordered_map<std::string, std::unique_ptr<Texture2D>> textures_hash_map;
 
 bool applyStretch(std::string& error);
 void prepareRenderer();

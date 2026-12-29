@@ -2,6 +2,7 @@
 #include <string>
 #include <memory>
 #include <algorithm>
+#include <filesystem>
 
 #include "cippengio/primitives.h"
 #include "cippengio/nodes/node2D.h"
@@ -120,6 +121,34 @@ void CanvasEngine::handleEvent(SDL_Event& event) {
     }
 }
 
+// This functions normalizes the path so that the path itself can be used as an ID for the texture
+// "./sprites//player.png" and "sprites/../sprites/player.png" both become "sprites/player.png"
+static std::string normalizeAssetPath(const std::string& path) {
+    return std::filesystem::path(path).lexically_normal().generic_string();
+}
+
+Texture2D* CanvasEngine::loadTexture(const std::string& path, std::optional<SDL_Color> colorKey, std::string& error) {
+    const std::string key = normalizeAssetPath(path);
+    const auto found = textures_hash_map.find(key);
+
+    // texture already exists
+    if (found != textures_hash_map.end()) {
+        return found->second.get();
+    }
+
+    if (!isInitialized()) {
+        error = "Display not initialized.";
+        return nullptr;
+    }
+    std::unique_ptr<Texture2D> texture = Texture2D::load(sdl_renderer.get(), assets_root_path, key, colorKey, error);
+    if (!texture) {
+        return nullptr;
+    }
+    Texture2D* result = texture.get();
+    textures_hash_map.emplace(key, std::move(texture));
+    return result;
+}
+
 bool CanvasEngine::renderCanvas() {
     if(!isInitialized())
         return false;
@@ -127,7 +156,7 @@ bool CanvasEngine::renderCanvas() {
     prepareRenderer();
 
     bool allNodesRendered = true;
-    for (const auto& [nodeId, node] : rootNodes) {
+    for (const auto& [nodeId, node] : root_nodes_hash_map) {
         if (!renderNode(node, Transform2D{})) {
             allNodesRendered = false;
         }

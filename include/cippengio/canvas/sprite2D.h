@@ -3,22 +3,15 @@
 #include <cmath>
 
 #include "cippengio/nodes/node2D.h"
+#include "cippengio/canvas/texture2D.h"
 #include "cippengio/primitives.h"
 
 namespace cippengio {
 
 class Sprite2D : public Node2D {
 public:    
-    SDL_Texture* getTexture() const { return texture; }
-    void setTexture(SDL_Texture *texture) { 
-        if (texture != nullptr && !SDL_GetTextureSize(texture, &texture_width, &texture_height)) {
-            SDL_Log("Failed to get texture size: %s", SDL_GetError());
-            return;
-        }
-
-        this->texture = texture; 
-        queueRedraw(); 
-    }
+    Texture2D* getTexture() const { return texture; }
+    void setTexture(Texture2D* texture) { this->texture = texture; queueRedraw(); }
     
     int getFrame() const { return frame; }
     void setFrame(int frame) {
@@ -56,7 +49,7 @@ public:
     void setFlipV(bool vflip) { this->vflip = vflip; queueRedraw(); }
 
 private:
-    SDL_Texture *texture = nullptr;
+    Texture2D *texture = nullptr;
     int frame = 0;
     int hframes = 1;
     int vframes = 1;
@@ -64,12 +57,10 @@ private:
     SDL_FRect region_rect = {0, 0, 0, 0};
     bool hflip = false;
     bool vflip = false;
-    float texture_width = 0.0f;
-    float texture_height = 0.0f;
 
     SDL_FRect getUVCoords(SDL_FRect frameRect) {
-        SDL_FRect uv = {frameRect.x / texture_width, frameRect.y / texture_height,
-                        frameRect.w / texture_width, frameRect.h / texture_height};
+        SDL_FRect uv = {frameRect.x / texture->getWidth(), frameRect.y / texture->getHeight(),
+                        frameRect.w / texture->getWidth(), frameRect.h / texture->getHeight()};
         if (hflip) { uv.x += uv.w; uv.w = -uv.w; }
         if (vflip) { uv.y += uv.h; uv.h = -uv.h; }
 
@@ -82,7 +73,7 @@ private:
         if(region_enabled && region_rect.w > 0 && region_rect.h > 0) {
             texture_area = region_rect;
         } else {
-            texture_area = SDL_FRect{0.0f, 0.0f, texture_width, texture_height};
+            texture_area = SDL_FRect{0.0f, 0.0f, texture->getWidth(), texture->getHeight()};
         }
 
         float frameWidth = texture_area.w / hframes;
@@ -107,7 +98,7 @@ private:
         const SDL_FRect frameRect = getFrameRect();
         const SDL_FRect uv = getUVCoords(frameRect);
 
-        SDL_FRect destination = {std::floor(-frameRect.x / 2), std::floor(-frameRect.y / 2), frameRect.w, frameRect.h};
+        SDL_FRect destination = {std::floor(-frameRect.w / 2), std::floor(-frameRect.h / 2), frameRect.w, frameRect.h};
         drawSprite(texture, destination, uv);
     }
 }; // class Sprite2D
