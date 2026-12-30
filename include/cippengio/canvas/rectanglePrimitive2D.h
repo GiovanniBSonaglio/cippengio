@@ -1,6 +1,6 @@
 #pragma once
 
-#include "cippengio/nodes/primitive2D.h"
+#include "cippengio/canvas/primitive2D.h"
 #include "cippengio/primitives.h"
 
 namespace cippengio {

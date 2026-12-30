@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     std::string error;
     engine.setViewportSize(800, 600, error);
     engine.setStretchAspect(cippengio::StretchAspect::Expand, error);
-    engine.initDisplay(error);
+    engine.initDisplay(error, SDL_SCALEMODE_PIXELART);
     if(!engine.isInitialized()) {
         SDL_Log("Failed to initialize display: %s", error.c_str());
         return -1;
