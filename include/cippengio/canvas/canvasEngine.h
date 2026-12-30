@@ -1,10 +1,9 @@
 #pragma once
 
-#include <cstdint>
+#include <unordered_map>
 #include <string>
 #include <memory>
 #include <cmath>
-#include <unordered_map>
 
 #include "cippengio/primitives.h"
 #include "cippengio/canvas/transform2D.h"
@@ -127,134 +126,134 @@ enum class StretchScaleMode {
 class CanvasEngine {
 public:
 
-CanvasEngine(const char* assets_path = nullptr) {
-    const char* base = assets_path ? assets_path : SDL_GetBasePath();
-    assets_root_path = std::string(base ? base : "") + "assets/";
-}
-
-CanvasEngine(const CanvasEngine &) = delete; // Deleting copy constructor
-CanvasEngine& operator=(const CanvasEngine&) = delete; // Deleting copy assignment
-
-bool initDisplay(std::string &error, SDL_ScaleMode defaultTextureScaleMode);
-
-bool isInitialized() const {
-    return sdl_window != nullptr && sdl_renderer != nullptr;
-}
-
-uint16_t getDisplayWidth() const {
-    return display_width;
-}
-
-bool setDisplayWidth(uint16_t width, std::string& error) {
-    error.clear();
-    if (isInitialized() && !SDL_SetWindowSize(sdl_window.get(), width, display_height)) {
-        error = std::string("Setting window width failed: ") + SDL_GetError();
-        return false;
+    CanvasEngine(const char* assets_path = nullptr) {
+        const char* base = assets_path ? assets_path : SDL_GetBasePath();
+        assets_root_path = std::string(base ? base : "") + "assets/";
     }
-    display_width = width;
-    return true;
-}
 
-uint16_t getDisplayHeight() const {
-    return display_height;
-}
+    CanvasEngine(const CanvasEngine &) = delete; // Deleting copy constructor
+    CanvasEngine& operator=(const CanvasEngine&) = delete; // Deleting copy assignment
 
-bool setDisplayHeight(uint16_t height, std::string& error) {
-    error.clear();
-    if (isInitialized() && !SDL_SetWindowSize(sdl_window.get(), display_width, height)) {
-        error = std::string("Setting window height failed: ") + SDL_GetError();
-        return false;
+    bool initDisplay(std::string &error, SDL_ScaleMode defaultTextureScaleMode);
+
+    bool isInitialized() const {
+        return sdl_window != nullptr && sdl_renderer != nullptr;
     }
-    display_height = height;
-    return true;
-}
 
-const std::string& getDisplayName() const {
-    return display_name;
-}
-
-bool setDisplayName(const std::string& name, std::string& error) {
-    error.clear();
-    if (isInitialized() && !SDL_SetWindowTitle(sdl_window.get(), name.c_str())) {
-        error = std::string("Setting window title failed: ") + SDL_GetError();
-        return false;
+    uint16_t getDisplayWidth() const {
+        return display_width;
     }
-    display_name = name;
-    return true;
-}
 
-SDL_FColor getDisplayBgColor() const {
-    return display_bg_color;
-}
-
-void setDisplayBgColor(SDL_FColor color) {
-    display_bg_color = color;
-}
-
-bool setViewportSize(int width, int height, std::string& error) {
-    if (width <= 0 || height <= 0) {
-        error = "Viewport size must be positive.";
-        return false;
+    bool setDisplayWidth(uint16_t width, std::string& error) {
+        error.clear();
+        if (isInitialized() && !SDL_SetWindowSize(sdl_window.get(), width, display_height)) {
+            error = std::string("Setting window width failed: ") + SDL_GetError();
+            return false;
+        }
+        display_width = width;
+        return true;
     }
-    viewport_width = width;
-    viewport_height = height;
-    return applyStretch(error);
-}
 
-bool setStretchAspect(StretchAspect aspect, std::string& error) {
-    stretch_aspect = aspect;
-    return applyStretch(error);
-}
+    uint16_t getDisplayHeight() const {
+        return display_height;
+    }
 
-bool setStretchScaleMode(StretchScaleMode mode, std::string& error) {
-    stretch_scale_mode = mode;
-    return applyStretch(error);
-}
+    bool setDisplayHeight(uint16_t height, std::string& error) {
+        error.clear();
+        if (isInitialized() && !SDL_SetWindowSize(sdl_window.get(), display_width, height)) {
+            error = std::string("Setting window height failed: ") + SDL_GetError();
+            return false;
+        }
+        display_height = height;
+        return true;
+    }
 
-int getVisibleWidth() const { return visible_width; }
-int getVisibleHeight() const { return visible_height; }
+    const std::string& getDisplayName() const {
+        return display_name;
+    }
 
-void handleEvent(SDL_Event& event);
+    bool setDisplayName(const std::string& name, std::string& error) {
+        error.clear();
+        if (isInitialized() && !SDL_SetWindowTitle(sdl_window.get(), name.c_str())) {
+            error = std::string("Setting window title failed: ") + SDL_GetError();
+            return false;
+        }
+        display_name = name;
+        return true;
+    }
 
-Texture2D* loadTexture(const std::string& path, std::optional<SDL_Color> colorKey, std::string& error);
+    SDL_FColor getDisplayBgColor() const {
+        return display_bg_color;
+    }
 
-bool renderCanvas(std::unordered_map<NodeId, Node*>& rootNodes);
+    void setDisplayBgColor(SDL_FColor color) {
+        display_bg_color = color;
+    }
+
+    bool setViewportSize(int width, int height, std::string& error) {
+        if (width <= 0 || height <= 0) {
+            error = "Viewport size must be positive.";
+            return false;
+        }
+        viewport_width = width;
+        viewport_height = height;
+        return applyStretch(error);
+    }
+
+    bool setStretchAspect(StretchAspect aspect, std::string& error) {
+        stretch_aspect = aspect;
+        return applyStretch(error);
+    }
+
+    bool setStretchScaleMode(StretchScaleMode mode, std::string& error) {
+        stretch_scale_mode = mode;
+        return applyStretch(error);
+    }
+
+    int getVisibleWidth() const { return visible_width; }
+    int getVisibleHeight() const { return visible_height; }
+
+    void handleEvent(SDL_Event& event);
+
+    Texture2D* loadTexture(const std::string& path, std::optional<SDL_Color> colorKey, std::string& error);
+
+    bool renderCanvas(std::unordered_map<NodeId, Node*>& rootNodes);
 
 private:
-using WindowPtr = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>;
-using RendererPtr = std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)>;
+    using WindowPtr = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>;
+    using RendererPtr = std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)>;
 
-WindowPtr sdl_window{nullptr, SDL_DestroyWindow};
-RendererPtr sdl_renderer{nullptr, SDL_DestroyRenderer};
+    WindowPtr sdl_window{nullptr, SDL_DestroyWindow};
+    RendererPtr sdl_renderer{nullptr, SDL_DestroyRenderer};
 
-std::string display_name = "SDL3 Demo";
-SDL_FColor display_bg_color = BLACK_COLOR;
+    std::string display_name = "SDL3 Demo";
+    SDL_FColor display_bg_color = BLACK_COLOR;
 
-// Starting window size
-uint16_t display_width = 800;
-uint16_t display_height = 600;
+    // Starting window size
+    uint16_t display_width = 800;
+    uint16_t display_height = 600;
 
-// Game own resolution
-int viewport_width = 800;
-int viewport_height = 600;
+    // Game own resolution
+    int viewport_width = 800;
+    int viewport_height = 600;
 
-// Area the game can "see"
-int visible_width = 800;
-int visible_height = 600;
+    // Area the game can "see"
+    int visible_width = 800;
+    int visible_height = 600;
 
-StretchAspect stretch_aspect = StretchAspect::Keep;
-StretchScaleMode stretch_scale_mode = StretchScaleMode::Fractional;
+    StretchAspect stretch_aspect = StretchAspect::Keep;
+    StretchScaleMode stretch_scale_mode = StretchScaleMode::Fractional;
 
-std::string assets_root_path;
-// Textures will live inside the engine to be reused, if needed. This way, we only load once
-std::unordered_map<std::string, std::unique_ptr<Texture2D>> textures_hash_map;
+    std::string assets_root_path;
+    // Textures will live inside the engine to be reused, if needed. This way, we only load once
+    std::unordered_map<std::string, std::unique_ptr<Texture2D>> textures_hash_map;
 
-bool applyStretch(std::string& error);
-void prepareRenderer();
-void swapPresentBuffer();
+    bool applyStretch(std::string& error);
+    void prepareRenderer();
+    void swapPresentBuffer();
 
-bool renderNode(Node* node, const Transform2D& viewportFromParent);
-bool executeDrawList(const DrawList& commands, const Transform2D& viewportFromLocal);
+    bool renderNode(Node* node, const Transform2D& viewportFromParent);
+    bool executeDrawList(const DrawList& commands, const Transform2D& viewportFromLocal);
 
 }; // class display
 

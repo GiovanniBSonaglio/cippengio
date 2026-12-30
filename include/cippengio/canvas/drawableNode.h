@@ -1,12 +1,10 @@
 #pragma once
 
 #include <variant>
-#include <vector>
 #include <optional>
 
 #include "cippengio/nodes/node.h"
 #include "cippengio/canvas/texture2D.h"
-#include "cippengio/primitives.h"
 
 namespace cippengio {
 

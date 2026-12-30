@@ -2,9 +2,9 @@
 
 #include <cmath>
 
+#include "cippengio/primitives.h"
 #include "cippengio/nodes/node2D.h"
 #include "cippengio/canvas/texture2D.h"
-#include "cippengio/primitives.h"
 
 namespace cippengio {
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "cippengio/nodes/node2D.h"
 #include "cippengio/primitives.h"
+#include "cippengio/nodes/node2D.h"
 
 namespace cippengio {
 

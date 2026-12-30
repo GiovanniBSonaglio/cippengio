@@ -2,10 +2,10 @@
 
 #include <math.h>
 
-#include "node.h"
+#include "cippengio/primitives.h"
+#include "cippengio/nodes/node.h"
 #include "cippengio/canvas/drawableNode.h"
 #include "cippengio/canvas/transform2D.h"
-#include "cippengio/primitives.h"
 
 namespace cippengio {
 
