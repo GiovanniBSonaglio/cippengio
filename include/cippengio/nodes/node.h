@@ -70,6 +70,20 @@ public:
         return matched;
     }
 
+    // Called once per frame, first updates node itself then children
+    void process(double delta) {
+        _process(delta);
+        // Important: We loop by index because a child added during _process() would invalidate an iterator
+        for (std::size_t i = 0; i < children.size(); ++i) {
+            children[i]->process(delta);
+        }
+    }
+
+protected:
+    // Function to override to handle updates on the node for every frame
+    // delta: seconds since the previous frame.
+    virtual void _process(double delta) {}
+
 private:
     Node* parent = nullptr;
     std::vector<std::unique_ptr<Node>> children;

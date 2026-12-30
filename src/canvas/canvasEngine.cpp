@@ -149,14 +149,14 @@ Texture2D* CanvasEngine::loadTexture(const std::string& path, std::optional<SDL_
     return result;
 }
 
-bool CanvasEngine::renderCanvas() {
+bool CanvasEngine::renderCanvas(std::unordered_map<NodeId, Node*>& rootNodes) {
     if(!isInitialized())
         return false;
 
     prepareRenderer();
 
     bool allNodesRendered = true;
-    for (const auto& [nodeId, node] : root_nodes_hash_map) {
+    for (const auto& [nodeId, node] : rootNodes) {
         if (!renderNode(node, Transform2D{})) {
             allNodesRendered = false;
         }

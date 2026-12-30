@@ -36,6 +36,8 @@ public:
         queueRedraw();
     }
 
+    int getTotalFrames() const { return hframes * vframes; }
+
     bool getRegionEnabled() const { return region_enabled; }
     void setRegionEnabled(bool region_enabled) { this->region_enabled = region_enabled; queueRedraw(); }
 

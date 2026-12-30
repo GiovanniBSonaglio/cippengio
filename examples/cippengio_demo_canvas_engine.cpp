@@ -1,14 +1,16 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
-#include <cippengio/canvas/canvasEngine.h>
+#include <cippengio/core.h>
 #include <cippengio/nodes/node2D.h>
+#include <cippengio/canvas/canvasEngine.h>
 #include <cippengio/canvas/primitive2D.h>
 #include <cippengio/canvas/rectanglePrimitive2D.h>
 
 int main(int argc, char *argv[])
 {
     cippengio::CanvasEngine engine;
+    cippengio::Core core(engine);
 
     std::string error;
     engine.setViewportSize(1920, 1080, error);
@@ -28,7 +30,7 @@ int main(int argc, char *argv[])
     playerNode.addChild<cippengio::RectanglePrimitive2D>(Vec2{0.0f, -45.0f}, 30.0f, 30.0f, WHITE_COLOR).node_name = "Head";
     playerNode.addChild<cippengio::RectanglePrimitive2D>(Vec2{30.0f, 0.0f},  30.0f, 8.0f,  WHITE_COLOR).node_name = "Gun";
 
-    engine.addRootNode(1, &playerNode);
+    core.addRootNode(1, &playerNode);
 
     // Main game loop
     bool running = true;
@@ -64,7 +66,7 @@ int main(int argc, char *argv[])
             }
         }
         
-        engine.renderCanvas();
+        core.processFrame();
     }
     return 0;
 }

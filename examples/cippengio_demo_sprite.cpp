@@ -3,14 +3,32 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#include <cippengio/core.h>
 #include <cippengio/canvas/canvasEngine.h>
-#include <cippengio/nodes/node2D.h>
 #include <cippengio/canvas/texture2D.h>
 #include <cippengio/canvas/sprite2D.h>
+#include <cippengio/nodes/node2D.h>
+
+// Plays all the sprite sheet's frames in a loop, 10 frames per second.
+class WalkingSprite : public cippengio::Sprite2D {
+protected:
+    void _process(double delta) override {
+        time_on_frame += delta;
+        while (time_on_frame >= kFrameDuration) {
+            time_on_frame -= kFrameDuration;
+            setFrame((getFrame() + 1) % (getTotalFrames()));
+        }
+    }
+
+private:
+    static constexpr double kFrameDuration = 0.1;
+    double time_on_frame = 0.0;
+};
 
 int main(int argc, char *argv[])
 {
     cippengio::CanvasEngine engine;
+    cippengio::Core core(engine);
 
     std::string error;
     engine.setViewportSize(800, 600, error);
@@ -31,12 +49,12 @@ int main(int argc, char *argv[])
         return -1;
     }
     
-    cippengio::Sprite2D &playerSprite = playerNode.addChild<cippengio::Sprite2D>();
+    cippengio::Sprite2D &playerSprite = playerNode.addChild<WalkingSprite>();
     playerSprite.setTexture(playerTexture);
     playerSprite.setHframes(8);
     playerNode.setScale({5, 5});
     
-    engine.addRootNode(1, &playerNode);
+    core.addRootNode(1, &playerNode);
 
     // Main game loop
     bool running = true;
@@ -45,11 +63,6 @@ int main(int argc, char *argv[])
         SDL_Event event { 0 };
         while (SDL_PollEvent(&event)) {
             engine.handleEvent(event);
-            
-            int playerFrame = playerSprite.getFrame();
-            if(playerFrame >= 7) {
-                playerFrame = -1;
-            }
 
             switch (event.type)
             {
@@ -61,19 +74,15 @@ int main(int argc, char *argv[])
                 switch (event.key.key) {
                     case SDLK_W:
                         playerNode.position.y -= 10.0f;
-                        playerSprite.setFrame(playerFrame + 1);
                         break;
                     case SDLK_A:
                         playerNode.position.x -= 10.0f;
-                        playerSprite.setFrame(playerFrame + 1);
                         break;
                     case SDLK_S:
                         playerNode.position.y += 10.0f;
-                        playerSprite.setFrame(playerFrame + 1);
                         break;
                     case SDLK_D:
                         playerNode.position.x += 10.0f;
-                        playerSprite.setFrame(playerFrame + 1);
                         break;
                     case SDLK_SPACE: 
                         playerNode.setRotationDeg(playerNode.getRotationDeg() + 45.0f); 
@@ -86,7 +95,7 @@ int main(int argc, char *argv[])
             }
         }
         
-        engine.renderCanvas();
+        core.processFrame(); // updates every node, then draws
     }
     return 0;
 }

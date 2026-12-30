@@ -216,21 +216,9 @@ int getVisibleHeight() const { return visible_height; }
 
 void handleEvent(SDL_Event& event);
 
-void addRootNode(NodeId nodeId, Node* node) {
-    if(root_nodes_hash_map.find(nodeId) != root_nodes_hash_map.end())
-        return;
-
-    node->nodeId = nodeId;
-    root_nodes_hash_map.emplace(nodeId, node);
-}
-
-void removeRootNode(NodeId nodeId) {
-    root_nodes_hash_map.erase(nodeId);
-}
-
 Texture2D* loadTexture(const std::string& path, std::optional<SDL_Color> colorKey, std::string& error);
 
-bool renderCanvas();
+bool renderCanvas(std::unordered_map<NodeId, Node*>& rootNodes);
 
 private:
 using WindowPtr = std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>;
@@ -256,8 +244,6 @@ int visible_height = 600;
 
 StretchAspect stretch_aspect = StretchAspect::Keep;
 StretchScaleMode stretch_scale_mode = StretchScaleMode::Fractional;
-
-std::unordered_map<NodeId, Node*> root_nodes_hash_map;
 
 std::string assets_root_path;
 // Textures will live inside the engine to be reused, if needed. This way, we only load once
